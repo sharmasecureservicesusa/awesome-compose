@@ -1,8 +1,5 @@
-FROM jdrouet/rust-nightly:buster-slim AS base
-
-RUN apt-get update \
-  && apt-get install -y libpq-dev \
-  && rm -rf /var/lib/apt/lists/*
+# syntax=docker/dockerfile:1.4
+FROM rust:1.100-slim-trixie AS base
 
 ENV USER=root
 ENV ROCKET_ADDRESS=0.0.0.0
@@ -10,7 +7,7 @@ ENV ROCKET_ENV=development
 
 WORKDIR /code
 RUN cargo init
-COPY Cargo.toml /code/Cargo.toml
+COPY Cargo.toml Cargo.lock /code/
 RUN cargo fetch
 COPY . /code
 
@@ -20,11 +17,28 @@ EXPOSE 8000
 
 CMD [ "cargo", "run", "--offline" ]
 
+FROM base AS dev-envs
+
+EXPOSE 8000
+RUN <<EOF
+apt-get update
+apt-get install -y --no-install-recommends git
+EOF
+
+RUN <<EOF
+useradd -s /bin/bash -m vscode
+groupadd docker
+usermod -aG docker vscode
+EOF
+# install Docker tools (cli, buildx, compose)
+COPY --from=gloursdocker/docker / /
+CMD [ "cargo", "run", "--offline" ]
+
 FROM base AS builder
 
 RUN cargo build --release --offline
 
-FROM debian:buster-slim
+FROM debian:trixie-slim
 
 ENV ROCKET_ENV=production
 

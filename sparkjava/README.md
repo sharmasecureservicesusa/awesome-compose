@@ -4,16 +4,15 @@
 Project structure:
 ```
 .
-├── docker-compose.yaml
+├── compose.yaml
 ├── README.md
 └── sparkjava
     ├── Dockerfile
     └── ...
 ```
 
-[_docker-compose.yaml_](docker-compose.yaml)
+[_compose.yaml_](compose.yaml)
 ```
-version: "3.7"
 services:
   sparkjava:
     build: sparkjava
@@ -21,16 +20,16 @@ services:
     - 8080:8080
 ```
 The compose file defines an application with one service `sparkjava`.
-When deploying the application, docker-compose maps port 8080 of the sparkjava service container to port 8080 of the host as specified in the file.
+When deploying the application, docker compose maps port 8080 of the sparkjava service container to port 8080 of the host as specified in the file.
 Make sure port 8080 on the host is not already being in use.
 
-## Deploy with docker-compose
+## Deploy with docker compose
 
 ```
-$ docker-compose up -d
+$ docker compose up -d
 Creating network "sparkjava_default" with the default driver
 Building sparkjava
-Step 1/11 : FROM maven:3.6.3-jdk-11 AS build
+Step 1/11 : FROM maven:3.9-eclipse-temurin-25 AS build
 3.6.3-jdk-11: Pulling from library/maven
 ...
 Successfully tagged sparkjava_sparkjava:latest
@@ -55,7 +54,7 @@ Hello from Docker!
 
 Stop and remove the containers
 ```
-$ docker-compose down
+$ docker compose down
 Stopping sparkjava_sparkjava_1 ... done
 Removing sparkjava_sparkjava_1 ... done
 Removing network sparkjava_default
